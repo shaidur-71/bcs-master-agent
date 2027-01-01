@@ -2,16 +2,25 @@
 bcs_master.db
 bcs_master.db-journal
 bcs_master.db-wal
+bcs_master.db-shm
 written_submissions/
+.desktop_profile/
+.env
+.env.*
 
 # Logs & Python cache
 launcher_log.txt
+*.log
 __pycache__/
 *.py[cod]
 *$py.class
 .write_test
 
-# OS / Editor files
+# OS / Editor / Local agent files
 .DS_Store
+._*
 Thumbs.db
 desktop.ini
+.vscode/
+.idea/
+.agents/

@@ -4,6 +4,7 @@ import html
 import json
 import re
 import subprocess
+import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
@@ -72,6 +73,11 @@ SUBJECT_WEIGHTS = {
     "নৈতিকতা, মূল্যবোধ ও সুশাসন": 15,
     "ভূগোল, পরিবেশ ও দুর্যোগ ব্যবস্থাপনা": 10,
 }
+
+
+def _bn_num(val) -> str:
+    digits = ("০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯")
+    return re.sub(r"\d", lambda m: digits[int(m.group(0))], str(val))
 
 
 def normalize_subject(subj: str, topic: str = "") -> str:
@@ -285,28 +291,30 @@ def compute_agent_report(conn, curriculum, questions, progress, wrong_questions,
             pass
 
     if weekday in (4, 5) and days_since_weekly >= 4:
-        msg = f"আজ {'শুক্রবার' if weekday == 4 else 'শনিবার'}! সপ্তাহ {next_week}-এর সাপ্তাহিক পরীক্ষা ও রিক্যাপ দেওয়ার নির্ধারিত দিন।"
+        wk_bn = _bn_num(next_week)
+        msg = f"আজ {'শুক্রবার' if weekday == 4 else 'শনিবার'} — সপ্তাহ {wk_bn}-এর সাপ্তাহিক পরীক্ষা ও রিক্যাপ দেওয়ার নির্ধারিত দিন।"
         reminders.append({"id": "rem_weekly", "level": "urgent", "title": "সাপ্তাহিক পরীক্ষার রিমাইন্ডার", "message": msg})
         actions.append({
             "priority": "Urgent",
-            "title": f"সপ্তাহ {next_week} সাপ্তাহিক পরীক্ষা + রিক্যাপ সম্পন্ন করুন",
+            "title": f"সপ্তাহ {wk_bn} সাপ্তাহিক পরীক্ষা ও রিক্যাপ সম্পন্ন করুন",
             "reason": msg,
             "actionType": "weekly_exam",
             "week": next_week,
-            "buttonText": f"সপ্তাহ {next_week} পরীক্ষা দিন",
+            "buttonText": f"সপ্তাহ {wk_bn} পরীক্ষা দিন",
         })
 
     if len(wrong_set) > 0:
+        wrong_bn = _bn_num(len(wrong_set))
         lvl = "urgent" if len(wrong_set) >= 5 else "normal"
         reminders.append({
             "id": "rem_mistakes",
             "level": lvl,
-            "title": f"ভুল নোটবুকে {len(wrong_set)}টি প্রশ্ন জমা আছে",
+            "title": f"ভুল নোটবুকে {wrong_bn}টি প্রশ্ন জমা আছে",
             "message": "নতুন টপিক শুরু করার আগে পুরনো ভুলগুলোর ৪-অপশন ব্যাখ্যা পড়ে Re-Test দিলে স্থায়ীভাবে মনে থাকবে।",
         })
         actions.append({
             "priority": "Urgent" if len(wrong_set) >= 5 else "High",
-            "title": f"Mistake Notebook-এর {len(wrong_set)}টি প্রশ্ন ক্লিয়ার করুন",
+            "title": f"ভুল নোটবুকের {wrong_bn}টি প্রশ্ন ক্লিয়ার করুন",
             "reason": "যে প্রশ্নগুলো ভুল করেছেন, সেগুলো থেকেই পরীক্ষায় বারবার কনফিউশন হয়।",
             "actionType": "mistake_retest",
             "buttonText": "ভুল প্রশ্নের Re-Test দিন",
@@ -314,33 +322,35 @@ def compute_agent_report(conn, curriculum, questions, progress, wrong_questions,
 
     weak_subjects = [s for s in subj_map.values() if s["status"] == "Needs Focus"]
     for ws in sorted(weak_subjects, key=lambda x: (x["accuracy"] if x["accuracy"] is not None else 50))[:3]:
-        acc_txt = f"{ws['accuracy']}%" if ws["accuracy"] is not None else "কম"
+        acc_txt = f"{_bn_num(ws['accuracy'])}%" if ws["accuracy"] is not None else "কম"
         actions.append({
             "priority": "High",
-            "title": f"{ws['subject']} শক্তিশালী করুন (Accuracy: {acc_txt}, ভুল: {ws['unmasteredMistakes']}টি)",
-            "reason": f"এই বিষয়ে নম্বর {ws['weight']}। দুর্বলতা কাটাতে এজেন্ট আপনার জন্য একটি ফোকাসড রিকভারি কুইজ তৈরি করে দেবে।",
+            "title": f"{ws['subject']} শক্তিশালী করুন (সঠিকতা: {acc_txt}, ভুল: {_bn_num(ws['unmasteredMistakes'])}টি)",
+            "reason": f"এই বিষয়ে নম্বর {_bn_num(ws['weight'])}। দুর্বলতা কাটাতে ফোকাসড রিকভারি কুইজ দিন।",
             "actionType": "recovery_quiz",
             "subject": ws["subject"],
-            "buttonText": f"{ws['subject']} রিকভারি কুইজ দিন",
+            "buttonText": f"{ws['subject']} রিকভারি কুইজ",
         })
 
     not_started = [s for s in subj_map.values() if s["studyTotal"] > 0 and s["studyDone"] == 0]
     if today_actions_count == 0:
         rem_time = settings.get("reminder_time", "20:00")
+        wk_bn = _bn_num(next_week)
+        day_bn = _bn_num(next_day)
         reminders.append({
             "id": "rem_daily",
             "level": "high",
             "title": "আজকের মাইক্রো-স্টাডি এখনো শুরু হয়নি",
-            "message": f"সপ্তাহ {next_week}, দিন {next_day}-এর ছোট অংশগুলো পড়ে ডেইলি কুইজ দিন (ডেইলি অ্যালার্ট সময়: {rem_time})।",
+            "message": f"সপ্তাহ {wk_bn}, দিন {day_bn}-এর ছোট অংশগুলো পড়ে ডেইলি কুইজ দিন (অ্যালার্ট সময়: {rem_time})।",
         })
         actions.append({
             "priority": "High",
-            "title": f"আজকের রুটিন: সপ্তাহ {next_week}, দিন {next_day} শেষ করুন",
+            "title": f"আজকের রুটিন: সপ্তাহ {wk_bn}, দিন {day_bn} শেষ করুন",
             "reason": "প্রতিদিন অল্প করে ৬-ভাগ টপিক শেষ করলে ভার্সিটির ক্লাস-ল্যাবের চাপেও সিলেবাস জমে থাকবে না।",
             "actionType": "open_study",
             "week": next_week,
             "day": next_day,
-            "buttonText": f"দিন {next_day} পড়তে যান",
+            "buttonText": f"দিন {day_bn} পড়তে যান",
         })
     elif not_started:
         actions.append({
@@ -449,26 +459,46 @@ def sync_online_intel(conn, force=False):
     }
 
 
-def send_windows_notification(title: str, message: str):
-    """Fire a non-blocking Windows balloon/toast notification via PowerShell."""
-    safe_title = title.replace("'", "''").replace('"', "")[:90]
-    safe_msg = message.replace("'", "''").replace('"', "")[:220]
-    ps_script = (
-        "Add-Type -AssemblyName System.Windows.Forms; "
-        "$n = New-Object System.Windows.Forms.NotifyIcon; "
-        "$n.Icon = [System.Drawing.SystemIcons]::Information; "
-        "$n.Visible = $true; "
-        f"$n.ShowBalloonTip(7000, '{safe_title}', '{safe_msg}', [System.Windows.Forms.ToolTipIcon]::Info); "
-        "Start-Sleep -Milliseconds 1500; "
-        "$n.Dispose()"
-    )
-    try:
-        subprocess.Popen(
-            ["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps_script],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            creationflags=0x08000000,
+def send_desktop_notification(title: str, message: str):
+    """Fire a non-blocking desktop notification on macOS (osascript) or Windows (PowerShell)."""
+    if sys.platform == "darwin":
+        safe_title = title.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")[:90]
+        safe_msg = message.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")[:220]
+        script = f'display notification "{safe_msg}" with title "{safe_title}"'
+        try:
+            subprocess.Popen(
+                ["osascript", "-e", script],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            return True
+        except Exception:
+            return False
+
+    if sys.platform.startswith("win"):
+        safe_title = title.replace("'", "''").replace('"', "")[:90]
+        safe_msg = message.replace("'", "''").replace('"', "")[:220]
+        ps_script = (
+            "Add-Type -AssemblyName System.Windows.Forms; "
+            "$n = New-Object System.Windows.Forms.NotifyIcon; "
+            "$n.Icon = [System.Drawing.SystemIcons]::Information; "
+            "$n.Visible = $true; "
+            f"$n.ShowBalloonTip(7000, '{safe_title}', '{safe_msg}', [System.Windows.Forms.ToolTipIcon]::Info); "
+            "Start-Sleep -Milliseconds 1500; "
+            "$n.Dispose()"
         )
-        return True
-    except Exception:
-        return False
+        try:
+            subprocess.Popen(
+                ["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps_script],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=0x08000000,
+            )
+            return True
+        except Exception:
+            return False
+
+    return False
+
+
+send_windows_notification = send_desktop_notification

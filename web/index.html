@@ -3,118 +3,388 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BCS &amp; PSC Master Agent — Offline Desktop Mentor</title>
+  <title>বিসিএস মাস্টার এজেন্ট — BCS &amp; PSC Master Agent</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='6' fill='%23fafaf8'/%3E%3Ccircle cx='20' cy='10.5' r='5' fill='%23b81d2b'/%3E%3Cpath d='M5 17.5C10.5 15.5 16 16.5 20 20C24 16.5 29.5 15.5 35 17.5V31.5C29.5 29.5 24 30.5 20 34C16 30.5 10.5 29.5 5 31.5Z' fill='%23ffffff' stroke='%2312151a' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M20 20V34' stroke='%2312151a' stroke-width='2'/%3E%3C/svg%3E" />
+  <!-- Bundled offline editorial Bengali serif & monospace webfonts -->
+  <link rel="stylesheet" href="fonts.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="theme-dark">
-  <div class="app-shell">
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-badge">BCS</div>
-        <div>
-          <h1>BCS Master Agent</h1>
-          <p>Autonomous Prep Mentor</p>
+<body class="theme-light intro-locked">
+
+  <!-- Interactive 3D Book-Opening-from-a-Shelf Loading Experience -->
+  <div id="shelfIntro" class="shelf-overlay" role="dialog" aria-modal="true" aria-labelledby="shelfHeading">
+    <div class="shelf-lamp-glow" aria-hidden="true"></div>
+    <div class="shelf-stage">
+      <div class="shelf-brand-top">
+        <svg class="logo-mark logo-mark-light" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+          <circle cx="20" cy="11" r="4.5" fill="var(--crimson-bright)" />
+          <path d="M5 17.5C10.5 15.8 16 16.5 20 19.8C24 16.5 29.5 15.8 35 17.5V31.5C29.5 29.8 24 30.5 20 33.8C16 30.5 10.5 29.8 5 31.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+          <path d="M20 19.8V33.8" stroke="currentColor" stroke-width="1.8" />
+          <path d="M9.5 22.5H16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M24 22.5H30.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M9.5 26.5H14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M25.5 26.5H30.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        <span class="shelf-kicker">৫০তম বিসিএস</span>
+      </div>
+
+      <h1 id="shelfHeading" class="shelf-heading">বিসিএস মাস্টার</h1>
+      <p class="shelf-subtitle" id="shelfStatusText">লোড হচ্ছে…</p>
+
+      <!-- Interactive Wooden Shelf + 3D Hardcover Volume -->
+      <div class="library-scene">
+        <div class="shelf-row" id="shelfRow" aria-label="BCS subject bookshelf">
+          <button type="button" class="book-spine spine-bangla" data-subject="বাংলা ভাষা ও সাহিত্য" data-marks="৩০ নম্বর" data-desc="ব্যাকরণ, চর্যাপদ, মধ্যযুগ ও আধুনিক সাহিত্য">
+            <span class="spine-band"></span>
+            <span class="spine-title">বাংলা সাহিত্য</span>
+            <span class="spine-mark">৩০</span>
+          </button>
+          <button type="button" class="book-spine spine-english" data-subject="English Language &amp; Literature" data-marks="৩০ নম্বর" data-desc="Grammar, vocabulary, Elizabethan to Modern age">
+            <span class="spine-band"></span>
+            <span class="spine-title">English</span>
+            <span class="spine-mark">৩০</span>
+          </button>
+          <button type="button" class="book-spine spine-bd" data-subject="বাংলাদেশ বিষয়াবলি" data-marks="২৫ নম্বর" data-desc="ইতিহাস, মুক্তিযুদ্ধ, সংবিধান ও অর্থনীতি">
+            <span class="spine-band"></span>
+            <span class="spine-title">বাংলাদেশ</span>
+            <span class="spine-mark">২৫</span>
+          </button>
+          <button type="button" class="book-spine spine-geo" data-subject="ভূগোল, পরিবেশ ও দুর্যোগ ব্যবস্থাপনা" data-marks="১০ নম্বর" data-desc="বাংলাদেশের নদ-নদী, জলবায়ু ও দুর্যোগ ব্যবস্থাপনা">
+            <span class="spine-band"></span>
+            <span class="spine-title">ভূগোল</span>
+            <span class="spine-mark">১০</span>
+          </button>
+          <button type="button" class="book-spine spine-intl" data-subject="আন্তর্জাতিক বিষয়াবলি" data-marks="২৫ নম্বর" data-desc="জাতিসংঘ, চুক্তি, আঞ্চলিক জোট ও ভূ-রাজনীতি">
+            <span class="spine-band"></span>
+            <span class="spine-title">আন্তর্জাতিক</span>
+            <span class="spine-mark">২৫</span>
+          </button>
+
+          <!-- Featured Interactive Hero Hardcover Book -->
+          <div class="hero-book-slot" id="heroBookSlot">
+            <button type="button" class="hero-book" id="heroBookBtn" aria-label="Open BCS Master Agent book">
+              <div class="book-shadow" aria-hidden="true"></div>
+              <div class="book-back" aria-hidden="true"></div>
+              <div class="book-pages-block" aria-hidden="true">
+                <div class="page-leaf leaf-1">
+                  <div class="leaf-inner">
+                    <span class="leaf-kicker">৫০তম সংস্করণ</span>
+                    <div class="leaf-title">বিসিএস মাস্টার</div>
+                    <div class="leaf-rule"></div>
+                    <p class="leaf-meta">প্রিলি ২০০ · লিখিত ৯০০<br />১৪২+ MCQ · ১৮ লিখিত প্রশ্ন</p>
+                  </div>
+                </div>
+                <div class="page-leaf leaf-2">
+                  <div class="leaf-inner leaf-toc">
+                    <span class="leaf-kicker">সূচিপত্র</span>
+                    <div class="leaf-toc-line"></div>
+                    <div class="leaf-toc-line short"></div>
+                    <div class="leaf-toc-line"></div>
+                    <div class="leaf-toc-line short"></div>
+                  </div>
+                </div>
+                <div class="page-leaf leaf-3">
+                  <div class="leaf-inner leaf-toc">
+                    <div class="leaf-toc-line"></div>
+                    <div class="leaf-toc-line"></div>
+                    <div class="leaf-toc-line short"></div>
+                  </div>
+                </div>
+                <div class="page-leaf leaf-4"></div>
+              </div>
+              <div class="book-spine-face" aria-hidden="true">
+                <span>বিসিএস মাস্টার</span>
+              </div>
+              <div class="book-cover-front">
+                <div class="cover-border">
+                  <span class="cover-edition">EDITION 2027</span>
+                  <div class="cover-emblem" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" width="44" height="44">
+                      <circle cx="20" cy="11" r="4.5" fill="#f3d28f" />
+                      <path d="M5 17.5C10.5 15.8 16 16.5 20 19.8C24 16.5 29.5 15.8 35 17.5V31.5C29.5 29.8 24 30.5 20 33.8C16 30.5 10.5 29.8 5 31.5Z" fill="none" stroke="#f3d28f" stroke-width="2" stroke-linejoin="round" />
+                      <path d="M20 19.8V33.8" stroke="#f3d28f" stroke-width="1.6" />
+                    </svg>
+                  </div>
+                  <div class="cover-title">বিসিএস মাস্টার</div>
+                  <div class="cover-subtitle">২০০ · ৯০০</div>
+                  <div class="cover-rule"></div>
+                  <div class="cover-prompt">খুলুন</div>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <button type="button" class="book-spine spine-math" data-subject="গাণিতিক যুক্তি" data-marks="২০ নম্বর" data-desc="পাটিগণিত, বীজগণিত, জ্যামিতি ও সম্ভাব্যতা">
+            <span class="spine-band"></span>
+            <span class="spine-title">গণিত</span>
+            <span class="spine-mark">২০</span>
+          </button>
+          <button type="button" class="book-spine spine-sci" data-subject="সাধারণ বিজ্ঞান" data-marks="১৫ নম্বর" data-desc="পদার্থ, রসায়ন, জীববিজ্ঞান ও পরিবেশ">
+            <span class="spine-band"></span>
+            <span class="spine-title">বিজ্ঞান</span>
+            <span class="spine-mark">১৫</span>
+          </button>
+          <button type="button" class="book-spine spine-ict" data-subject="কম্পিউটার ও তথ্যপ্রযুক্তি" data-marks="১৫ নম্বর" data-desc="হার্ডওয়্যার, নেটওয়ার্ক, সাইবার নিরাপত্তা ও AI">
+            <span class="spine-band"></span>
+            <span class="spine-title">আইসিটি</span>
+            <span class="spine-mark">১৫</span>
+          </button>
+          <button type="button" class="book-spine spine-ethics" data-subject="নৈতিকতা, মূল্যবোধ ও সুশাসন" data-marks="১৫ নম্বর" data-desc="মূল্যবোধ, সুশাসন, শুদ্ধাচার কৌশল ও দার্শনিক উক্তি">
+            <span class="spine-band"></span>
+            <span class="spine-title">নৈতিকতা</span>
+            <span class="spine-mark">১৫</span>
+          </button>
+          <button type="button" class="book-spine spine-mental" data-subject="মানসিক দক্ষতা" data-marks="১৫ নম্বর" data-desc="কোডিং, সংখ্যা ধারা, দর্পণ, ঘড়ি ও যৌক্তিক অনুমান">
+            <span class="spine-band"></span>
+            <span class="spine-title">মানসিক</span>
+            <span class="spine-mark">১৫</span>
+          </button>
+        </div>
+
+        <div class="shelf-plank" aria-hidden="true">
+          <div class="shelf-plank-top"></div>
+          <div class="shelf-plank-front"></div>
         </div>
       </div>
 
-      <div class="mode-box">
-        <label for="studentModeSelect">Student Schedule Mode</label>
-        <select id="studentModeSelect">
-          <option value="normal">Regular Week (৯০ মি./দিন)</option>
-          <option value="busy_ct">CT / Lab Week (৪৫ মি./দিন)</option>
-          <option value="exam_sprint">Semester Final (২০ মি./দিন)</option>
-        </select>
-        <p id="modeHint" class="mode-hint"></p>
+      <p class="shelf-caption" id="shelfCaption" aria-live="polite">
+        বই নির্বাচন করুন বা মাঝের বইটি খুলুন
+      </p>
+
+      <div class="shelf-progress-wrap" role="progressbar" id="shelfProgressBar" aria-label="Loading progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+        <div class="shelf-progress-fill" id="shelfProgressFill"></div>
       </div>
 
-      <nav class="nav-list" id="navList">
-        <button class="nav-btn active" data-view="dashboard">
-          <span class="nav-icon">🏠</span>
-          <span>Dashboard &amp; Brief</span>
+      <div class="shelf-actions">
+        <button type="button" class="btn btn-crimson btn-lg" id="openBookBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>বইটি খুলুন</span>
         </button>
-        <button class="nav-btn" data-view="agent">
-          <span class="nav-icon">🤖</span>
-          <span>AI Mentor &amp; Tracker</span>
-          <span class="nav-pill" id="agentActionBadge">0</span>
-        </button>
-        <button class="nav-btn" data-view="intel">
-          <span class="nav-icon">🌐</span>
-          <span>Online Sync &amp; Intel</span>
-          <span class="nav-pill info" id="intelUnreadBadge">0</span>
-        </button>
-        <button class="nav-btn" data-view="study">
-          <span class="nav-icon">📅</span>
-          <span>6-Day Study Engine</span>
-        </button>
-        <button class="nav-btn" data-view="syllabus">
-          <span class="nav-icon">📋</span>
-          <span>Full Syllabus (200+900)</span>
-        </button>
-        <button class="nav-btn" data-view="exam">
-          <span class="nav-icon">📝</span>
-          <span>Exam Center (-0.50)</span>
-        </button>
-        <button class="nav-btn" data-view="written">
-          <span class="nav-icon">✍️</span>
-          <span>Written Lab (900)</span>
-        </button>
-        <button class="nav-btn" data-view="mistakes">
-          <span class="nav-icon">🎯</span>
-          <span>Mistake Notebook</span>
-          <span class="nav-pill" id="mistakeCountBadge">0</span>
-        </button>
-        <button class="nav-btn" data-view="patterns">
-          <span class="nav-icon">🔍</span>
-          <span>Patterns &amp; Blueprint</span>
-        </button>
-        <button class="nav-btn" data-view="books">
-          <span class="nav-icon">📚</span>
-          <span>Book Hub (MP3/অগ্রদূত)</span>
-        </button>
-        <button class="nav-btn" data-view="tricks">
-          <span class="nav-icon">⚡</span>
-          <span>Tricks &amp; My Notes</span>
-        </button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <button id="themeToggleBtn" class="ghost-btn">☀️ Light / Dark Mode</button>
-        <div class="offline-pill">● Local Agent + Daily Online Sync</div>
+        <button type="button" class="btn shelf-subject-btn hidden" id="shelfSubjectBtn"></button>
+        <button type="button" class="btn shelf-skip-btn" id="skipIntroBtn">বাদ দিন</button>
       </div>
-    </aside>
-
-    <!-- Main Workspace -->
-    <main class="main-area">
-      <header class="topbar">
-        <div>
-          <h2 id="viewTitle">Dashboard &amp; Agent Command Center</h2>
-          <p id="viewSubtitle">এজেন্ট আপনার প্রতিটি বিষয়ের অগ্রগতি, দুর্বলতা, রিমাইন্ডার এবং দৈনিক অনলাইন আপডেট পরিচালনা করছে।</p>
-        </div>
-        <div class="topbar-actions">
-          <div class="stat-chip">
-            <span class="chip-label">স্টাডি স্ট্রিক</span>
-            <strong id="topStreak">0 দিন</strong>
-          </div>
-          <div class="stat-chip">
-            <span class="chip-label">টপিক সম্পন্ন</span>
-            <strong id="topTopicsDone">0 / 0</strong>
-          </div>
-          <div class="stat-chip accent">
-            <span class="chip-label">প্রস্তুতি স্কোর</span>
-            <strong id="topPredictedScore">0 / 200</strong>
-          </div>
-          <button class="btn btn-secondary" onclick="triggerManualSync()" id="topSyncBtn">🔄 Sync Online</button>
-        </div>
-      </header>
-
-      <div id="contentRoot" class="content-root">
-        <!-- Dynamic views rendered here -->
-      </div>
-    </main>
+    </div>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
+  <!-- Mobile Navigation Drawer Backdrop -->
+  <div id="navBackdrop" class="nav-backdrop hidden" aria-hidden="true"></div>
+
+  <!-- Broadsheet / Editorial App Shell -->
+  <div class="site-wrapper">
+
+    <!-- FULL HEADER (Utility Bar + Masthead + Button Navigation Bar) -->
+    <header class="site-header">
+      <!-- Top utility ribbon -->
+      <div class="utility-bar">
+        <div class="container utility-inner">
+          <div class="utility-left">
+            <span class="edition-date" id="editionDateLabel">শুক্রবার, ১ জানুয়ারি ২০২৭</span>
+            <span class="utility-sep" aria-hidden="true">·</span>
+            <span class="utility-edition">৫০তম বিসিএস</span>
+          </div>
+
+          <div class="utility-right">
+            <label class="sr-only" for="studentModeSelect">Student schedule mode</label>
+            <select id="studentModeSelect" class="utility-select" aria-label="পড়ার রুটিন মোড">
+              <option value="normal">Regular Week (৯০ মি./দিন)</option>
+              <option value="busy_ct">CT / Lab Week (৪৫ মি./দিন)</option>
+              <option value="exam_sprint">Semester Final (২০ মি./দিন)</option>
+            </select>
+
+            <button type="button" class="btn btn-utility" id="globalSearchOpenBtn" title="খুঁজুন (শর্টকাট: /)">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <span>খুঁজুন</span>
+              <kbd class="kbd-inline">/</kbd>
+            </button>
+
+            <button type="button" class="btn btn-utility" id="replayIntroBtn" title="বইয়ের শেল্ফ ইন্ট্রো আবার দেখুন">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5.5A1.5 1.5 0 0 1 5.5 4H19v16H5.5a1.5 1.5 0 0 1-1.5-1.5Z"/><path d="M12 4v16"/></svg>
+              <span>শেল্ফ</span>
+            </button>
+
+            <button type="button" class="btn btn-utility" id="topSyncBtn" onclick="triggerManualSync()">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <span id="topSyncLabel">সিঙ্ক</span>
+            </button>
+
+            <button type="button" class="btn btn-utility" id="themeToggleBtn" aria-label="Toggle color theme">
+              <span id="themeToggleIcon" class="btn-icon" aria-hidden="true"></span>
+              <span id="themeToggleLabel">ডার্ক</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Masthead with Brand-New Custom Logo -->
+      <div class="masthead">
+        <div class="container masthead-inner">
+          <div class="masthead-stats">
+            <div class="mini-metric">
+              <span class="mini-metric-label">স্ট্রিক</span>
+              <strong id="topStreak">০ দিন</strong>
+            </div>
+            <div class="mini-metric">
+              <span class="mini-metric-label">পাঠ সম্পন্ন</span>
+              <strong id="topTopicsDone">০ / ০</strong>
+            </div>
+            <div class="mini-metric mini-metric-accent">
+              <span class="mini-metric-label">প্রস্তুতি স্কোর</span>
+              <strong id="topPredictedScore">০ / ২০০</strong>
+            </div>
+          </div>
+
+          <button type="button" class="brand-lockup" onclick="switchView('dashboard')" aria-label="Go to BCS Master Agent Dashboard">
+            <svg class="logo-mark" viewBox="0 0 40 40" width="42" height="42" aria-hidden="true">
+              <circle cx="20" cy="10.5" r="4.8" fill="var(--crimson)" />
+              <path d="M4.5 17.5C10.5 15.5 16 16.5 20 20C24 16.5 29.5 15.5 35.5 17.5V31.5C29.5 29.5 24 30.5 20 34C16 30.5 10.5 29.5 4.5 31.5Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" />
+              <path d="M20 20V34" stroke="var(--ink)" stroke-width="1.8" />
+              <path d="M9 22.5H15.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M24.2 22.5H31" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M9 26.5H14.2" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M25.8 26.5H31" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <div class="brand-wordmark">
+              <span class="brand-bn">বিসিএস মাস্টার</span>
+              <span class="brand-en">BCS &amp; PSC</span>
+            </div>
+          </button>
+
+          <div class="masthead-cta">
+            <button type="button" class="btn btn-crimson" onclick="startAgentRecoveryQuiz()">
+              <span>মক টেস্ট</span>
+            </button>
+            <button type="button" class="btn btn-outline" onclick="switchView('written')">
+              <span>লিখিত</span>
+            </button>
+            <button type="button" class="btn btn-outline mobile-menu-btn" id="mobileNavOpenBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primaryNavWrap">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+              <span>মেনু</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Horizontal Broadsheet Navigation Bar (direct child of site-wrapper so sticky works!) -->
+    <div class="nav-band" id="primaryNavWrap">
+      <div class="container nav-band-inner">
+        <div class="mobile-nav-head">
+          <span class="brand-bn mobile-nav-title">সব বিভাগ</span>
+          <button type="button" class="btn btn-outline btn-sm" id="mobileNavCloseBtn" aria-label="Close navigation menu">বন্ধ করুন</button>
+        </div>
+        <nav class="nav-list" id="navList" aria-label="Main sections">
+          <button type="button" class="nav-btn active" data-view="dashboard" aria-current="page">প্রথম পাতা</button>
+          <button type="button" class="nav-btn" data-view="agent">মেন্টর <span class="nav-count" id="agentActionBadge">0</span></button>
+          <button type="button" class="nav-btn" data-view="intel">অনলাইন সিঙ্ক <span class="nav-count" id="intelUnreadBadge">0</span></button>
+          <button type="button" class="nav-btn" data-view="study">৬-দিনের পাঠ</button>
+          <button type="button" class="nav-btn" data-view="syllabus">পূর্ণ সিলেবাস</button>
+          <button type="button" class="nav-btn" data-view="exam">এক্সাম সেন্টার</button>
+          <button type="button" class="nav-btn" data-view="written">লিখিত ল্যাব</button>
+          <button type="button" class="nav-btn" data-view="mistakes">ভুল নোটবুক <span class="nav-count danger" id="mistakeCountBadge">0</span></button>
+          <button type="button" class="nav-btn" data-view="patterns">প্রশ্নের ধাঁচ</button>
+          <button type="button" class="nav-btn" data-view="books">বই হাব</button>
+          <button type="button" class="nav-btn" data-view="tricks">ট্রিক ও নোট</button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Page Banner (hidden on dashboard so front page feels like an authentic broadsheet) -->
+    <section class="page-head hidden" id="pageHead">
+      <div class="container page-head-inner">
+        <div>
+          <span class="section-kicker" id="viewKicker">বিভাগ</span>
+          <h2 class="page-title" id="viewTitle">প্রথম পাতা</h2>
+          <p class="page-subtitle" id="viewSubtitle"></p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="switchView('dashboard')">প্রথম পাতায় ফিরুন</button>
+      </div>
+    </section>
+
+    <!-- Main Content Area -->
+    <main class="main-content" id="contentRoot" tabindex="-1">
+      <!-- Dynamic views rendered here -->
+    </main>
+
+    <!-- FULL EDITORIAL FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-top">
+        <div class="footer-brand-col">
+          <div class="footer-brand-row">
+            <svg class="logo-mark" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+              <circle cx="20" cy="10.5" r="4.8" fill="var(--crimson)" />
+              <path d="M4.5 17.5C10.5 15.5 16 16.5 20 20C24 16.5 29.5 15.5 35.5 17.5V31.5C29.5 29.5 24 30.5 20 34C16 30.5 10.5 29.5 4.5 31.5Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" />
+              <path d="M20 20V34" stroke="var(--ink)" stroke-width="1.8" />
+            </svg>
+            <div>
+              <div class="footer-brand-name">বিসিএস মাস্টার</div>
+              <div class="footer-brand-sub">প্রিলি ২০০ · লিখিত ৯০০</div>
+            </div>
+          </div>
+          <p class="footer-desc">
+            অফলাইন বিসিএস ও পিএসসি প্রস্তুতি
+          </p>
+          <div class="footer-cta-row">
+            <button type="button" class="btn btn-crimson btn-sm" id="footerReplayBtn">বইয়ের শেল্ফ</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchView('exam')">মক টেস্ট</button>
+          </div>
+        </div>
+
+        <div class="footer-links-col">
+          <h3 class="footer-col-title">পড়া ও সিলেবাস</h3>
+          <div class="footer-link-list">
+            <button type="button" class="footer-link" onclick="switchView('dashboard')">প্রথম পাতা ও ব্রিফ</button>
+            <button type="button" class="footer-link" onclick="switchView('study')">৬-দিনের মাইক্রো-পাঠ</button>
+            <button type="button" class="footer-link" onclick="switchView('syllabus')">পূর্ণ সিলেবাস (২০০ + ৯০০)</button>
+            <button type="button" class="footer-link" onclick="switchView('books')">বই হাব ও অধ্যায় ট্র্যাকার</button>
+          </div>
+        </div>
+
+        <div class="footer-links-col">
+          <h3 class="footer-col-title">পরীক্ষা ও বিশ্লেষণ</h3>
+          <div class="footer-link-list">
+            <button type="button" class="footer-link" onclick="switchView('exam')">এক্সাম সেন্টার (-০.৫০)</button>
+            <button type="button" class="footer-link" onclick="switchView('written')">লিখিত ল্যাব ও ছবি মূল্যায়ন</button>
+            <button type="button" class="footer-link" onclick="switchView('mistakes')">ভুল প্রশ্ন নোটবুক</button>
+            <button type="button" class="footer-link" onclick="switchView('patterns')">প্রশ্নের ধাঁচ ও ফাঁদ</button>
+          </div>
+        </div>
+
+        <div class="footer-links-col">
+          <h3 class="footer-col-title">মেন্টর ও রিসোর্স</h3>
+          <div class="footer-link-list">
+            <button type="button" class="footer-link" onclick="switchView('agent')">মেন্টর ও দুর্বলতা রিপোর্ট</button>
+            <button type="button" class="footer-link" onclick="switchView('intel')">অনলাইন দৈনিক সিঙ্ক</button>
+            <button type="button" class="footer-link" onclick="switchView('tricks')">মেমোরি ট্রিক ও নোট</button>
+            <button type="button" class="footer-link" onclick="triggerManualSync()">RSS আপডেট সিঙ্ক করুন</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+          <span>লোকাল SQLite · 127.0.0.1</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Global Search Modal -->
+  <div id="searchModal" class="search-modal hidden" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle">
+    <div class="search-backdrop" id="searchBackdrop"></div>
+    <div class="search-panel">
+      <div class="search-head">
+        <h2 id="searchModalTitle" class="card-title">অনুসন্ধান</h2>
+        <button type="button" class="btn btn-outline btn-sm" id="searchCloseBtn">বন্ধ</button>
+      </div>
+      <div class="search-input-wrap">
+        <input id="globalSearchInput" name="globalSearchInput" type="search" placeholder="খুঁজুন" aria-label="Search across BCS content" autocomplete="off" />
+      </div>
+      <div class="search-meta" id="searchMetaText"></div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>
 </html>

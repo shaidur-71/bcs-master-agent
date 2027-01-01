@@ -1,5 +1,6 @@
 import base64
 import datetime
+import gzip
 import json
 import mimetypes
 import os
@@ -10,9 +11,10 @@ import threading
 import time
 import urllib.error
 import urllib.request
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs, unquote
 from pathlib import Path
+from typing import Optional
 
 BASE_DIR = Path(__file__).resolve().parent
 WEB_DIR = BASE_DIR / "web"
@@ -357,7 +359,7 @@ def _parse_json_object(raw_text: str) -> dict:
     return json.loads(cleaned)
 
 
-def evaluate_written_with_gemini(api_key: str, model: str, q_obj: dict, typed_answer: str, image_bytes: bytes | None, mime_type: str) -> dict:
+def evaluate_written_with_gemini(api_key: str, model: str, q_obj: dict, typed_answer: str, image_bytes: Optional[bytes], mime_type: str) -> dict:
     """Call Gemini Interactions API with optional handwritten image + answer text."""
     max_marks = int(q_obj.get("marks", 15))
     rubric_text = "\n".join(f"- {r}" for r in q_obj.get("rubric", []))
@@ -557,7 +559,7 @@ def build_bootstrap_payload():
     ]
 
     custom_strat_rows = conn.execute("SELECT * FROM custom_strategies").fetchall()
-    custom_strategies = [dict(r) for r in custom_strat_rows]
+    custom_strategies = [{**dict(r), "isCustom": True} for r in custom_strat_rows]
 
     settings_rows = conn.execute("SELECT key, value FROM app_settings").fetchall()
     settings = {r["key"]: r["value"] for r in settings_rows}
@@ -638,12 +640,26 @@ class BCSRequestHandler(SimpleHTTPRequestHandler):
 
     def _send_json(self, data, status=200):
         payload = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        accept_enc = self.headers.get("Accept-Encoding", "")
+        use_gzip = "gzip" in accept_enc and len(payload) > 1024
+        if use_gzip:
+            payload = gzip.compress(payload, compresslevel=6)
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        if use_gzip:
+            self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(payload)
+
+    def end_headers(self):
+        path = urlparse(getattr(self, "path", "")).path
+        if path.startswith("/fonts/") or path.endswith(".woff2"):
+            self.send_header("Cache-Control", "public, max-age=604800, immutable")
+        elif path.endswith((".css", ".js")) and "Cache-Control" not in str(getattr(self, "_headers_buffer", b"")):
+            self.send_header("Cache-Control", "public, max-age=300")
+        super().end_headers()
 
     def _read_json(self):
         length = int(self.headers.get("Content-Length", 0))
@@ -932,6 +948,19 @@ class BCSRequestHandler(SimpleHTTPRequestHandler):
                 INSERT INTO custom_questions
                 (id, week, day, subject, topic, importance, source, question, options_json, correct_index, correct_reason, option_notes_json, trick)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    week = excluded.week,
+                    day = excluded.day,
+                    subject = excluded.subject,
+                    topic = excluded.topic,
+                    importance = excluded.importance,
+                    source = excluded.source,
+                    question = excluded.question,
+                    options_json = excluded.options_json,
+                    correct_index = excluded.correct_index,
+                    correct_reason = excluded.correct_reason,
+                    option_notes_json = excluded.option_notes_json,
+                    trick = excluded.trick
                 """,
                 (
                     qid,
@@ -951,7 +980,16 @@ class BCSRequestHandler(SimpleHTTPRequestHandler):
             )
             conn.commit()
             conn.close()
-            self._send_json({"ok": True, "id": qid})
+            self._send_json({"ok": True, "id": qid, "bootstrap": build_bootstrap_payload()})
+            return
+
+        if path == "/api/custom-question/delete":
+            qid = body.get("id")
+            conn = get_conn()
+            conn.execute("DELETE FROM custom_questions WHERE id = ?", (qid,))
+            conn.commit()
+            conn.close()
+            self._send_json(build_bootstrap_payload())
             return
 
         if path == "/api/agent/sync-online":
@@ -1009,12 +1047,20 @@ class BCSRequestHandler(SimpleHTTPRequestHandler):
             return
 
         if path == "/api/agent/add-book":
-            bid = f"cbook_{int(time.time() * 1000)}"
+            bid = body.get("id") or f"cbook_{int(time.time() * 1000)}"
             conn = get_conn()
             conn.execute(
                 """
                 INSERT INTO custom_books (id, subject, book_name, publisher, total_chapters, why_use, how_to_read, alternatives)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    subject = excluded.subject,
+                    book_name = excluded.book_name,
+                    publisher = excluded.publisher,
+                    total_chapters = excluded.total_chapters,
+                    why_use = excluded.why_use,
+                    how_to_read = excluded.how_to_read,
+                    alternatives = excluded.alternatives
                 """,
                 (
                     bid,
@@ -1032,13 +1078,39 @@ class BCSRequestHandler(SimpleHTTPRequestHandler):
             self._send_json(build_bootstrap_payload())
             return
 
+        if path == "/api/agent/delete-book":
+            bid = body.get("id")
+            conn = get_conn()
+            conn.execute("DELETE FROM custom_books WHERE id = ?", (bid,))
+            conn.execute("DELETE FROM book_progress WHERE book_id = ?", (bid,))
+            conn.commit()
+            conn.close()
+            self._send_json(build_bootstrap_payload())
+            return
+
         if path == "/api/agent/add-strategy":
-            sid = f"cstrat_{int(time.time() * 1000)}"
+            sid = body.get("id") or f"cstrat_{int(time.time() * 1000)}"
             conn = get_conn()
             conn.execute(
-                "INSERT INTO custom_strategies (id, subject, title, trick, detail) VALUES (?, ?, ?, ?, ?)",
+                """
+                INSERT INTO custom_strategies (id, subject, title, trick, detail) VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    subject = excluded.subject,
+                    title = excluded.title,
+                    trick = excluded.trick,
+                    detail = excluded.detail
+                """,
                 (sid, body.get("subject", "Strategy"), body.get("title", ""), body.get("trick", ""), body.get("detail", "")),
             )
+            conn.commit()
+            conn.close()
+            self._send_json(build_bootstrap_payload())
+            return
+
+        if path == "/api/agent/delete-strategy":
+            sid = body.get("id")
+            conn = get_conn()
+            conn.execute("DELETE FROM custom_strategies WHERE id = ?", (sid,))
             conn.commit()
             conn.close()
             self._send_json(build_bootstrap_payload())
@@ -1247,7 +1319,7 @@ def start_server(port=0, auto_sync=True):
     init_db()
     if auto_sync:
         threading.Thread(target=_background_startup_sync, daemon=True).start()
-    server = HTTPServer(("127.0.0.1", port), BCSRequestHandler)
+    server = ThreadingHTTPServer(("127.0.0.1", port), BCSRequestHandler)
     actual_port = server.server_address[1]
     return server, actual_port
 
